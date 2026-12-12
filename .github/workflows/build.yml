@@ -1,5 +1,7 @@
 name: build-ipa
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+  push:
 jobs:
   build:
     runs-on: macos-14
