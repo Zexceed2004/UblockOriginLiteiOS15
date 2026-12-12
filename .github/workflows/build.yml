@@ -24,13 +24,13 @@ jobs:
         working-directory: work
         run: |
           APP=build/Build/Products/Release-iphoneos/uBOL15.app
-          APPEX=$(find "$APP/PlugIns" -name '*.appex' | head -1)
-          echo "appex: $APPEX"
-          cp -R Extension/. "$APPEX/"
+          for k in A B C D E; do
+            cp -R "Ext$k/." "$APP/PlugIns/Ext$k.appex/"
+          done
           mkdir Payload && cp -R "$APP" Payload/
           zip -qry uBOL15-xcode.ipa Payload
           ls -la uBOL15-xcode.ipa
-          find "$APPEX" -maxdepth 1 | head -20
+          ls "$APP/PlugIns"
       - uses: actions/upload-artifact@v4
         with:
           name: uBOL15-xcode-ipa
