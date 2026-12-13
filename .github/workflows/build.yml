@@ -12,7 +12,7 @@ jobs:
       - name: Generate Xcode project
         working-directory: work
         run: |
-          brew install xcodegen
+          brew install xcodegen ldid
           xcodegen generate
       - name: Build (unsigned)
         working-directory: work
@@ -20,17 +20,19 @@ jobs:
           xcodebuild -project uBOL15.xcodeproj -scheme uBOL15 -configuration Release \
             -sdk iphoneos -derivedDataPath build \
             CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
-      - name: Add the web-extension files and package the IPA
+      - name: Add web-extension files, set entitlements, package
         working-directory: work
         run: |
           APP=build/Build/Products/Release-iphoneos/uBOL15.app
           for k in A B C D E; do
             cp -R "Ext$k/." "$APP/PlugIns/Ext$k.appex/"
+            if [ -f "ents/Ext$k.plist" ]; then ldid -S"ents/Ext$k.plist" "$APP/PlugIns/Ext$k.appex/Ext$k"; fi
           done
+          ldid -Sents/host.plist "$APP/uBOL15"
           mkdir Payload && cp -R "$APP" Payload/
           zip -qry uBOL15-xcode.ipa Payload
-          ls -la uBOL15-xcode.ipa
           ls "$APP/PlugIns"
+          ldid -e "$APP/PlugIns/ExtD.appex/ExtD"
       - uses: actions/upload-artifact@v4
         with:
           name: uBOL15-xcode-ipa
